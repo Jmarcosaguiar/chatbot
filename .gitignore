@@ -1,0 +1,23 @@
+# eclipse files
+.settings/
+.project
+.classpath
+.idea/
+chatbot.iml
+
+# build files
+target/
+bin/
+.DS_Store
+build/
+comprimir/
+
+WebContent/arquivos
+WebContent/documentos
+/target\generated-sources\annotations/
+WebContent/css/compactado/*
+WebContent/js/compactado/*
+src/desenvolvimento/hibernate.cfg.xml
+src/desenvolvimento.properties
+
+
