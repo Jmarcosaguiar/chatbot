@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #f0f4f8;
+            background-image:
+                    repeating-linear-gradient(
+                            45deg,
+                            transparent,
+                            transparent 35px,
+                            rgba(52, 152, 219, 0.03) 35px,
+                            rgba(52, 152, 219, 0.03) 70px
+                    ),
+                    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="40" opacity="0.03">🍳</text></svg>');
+            background-size: 100% 100%, 80px 80px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #34495e;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(44, 62, 80, 0.15);
+            width: 100%;
+            max-width: 1100px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 3px solid #34495e;
+        }
+
+        h2 {
+            background-color: #34495e;
+            color: #ecf0f1;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: linear-gradient(to bottom, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .msg {
+            margin: 10px 0;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg.user {
+            justify-content: flex-end;
+        }
+
+        .msg.bot {
+            justify-content: flex-start;
+        }
+
+        .msg-bubble {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        .msg.user .msg-bubble {
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.3);
+        }
+
+        .msg.bot .msg-bubble {
+            background: #ffffff;
+            color: #2c3e50;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e0e6ed;
+        }
+
+        .msg-author {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 4px;
+            opacity: 0.8;
+            font-family: 'Georgia', serif;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e6ed;
+            display: flex;
+            gap: 10px;
+        }
+
+        #msg {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #bdc3c7;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #ffffff;
+            color: #2c3e50;
+        }
+
+        #msg:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ecf0f1;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Georgia', serif;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(44, 62, 80, 0.3);
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #chat::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        #chat::-webkit-scrollbar-track {
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        #chat::-webkit-scrollbar-thumb {
+            background: #bdc3c7;
+            border-radius: 5px;
+        }
+
+        #chat::-webkit-scrollbar-thumb:hover {
+            background: #95a5a6;
+        }
+
+        .loading {
+            display: none;
+            justify-content: flex-start;
+            margin: 10px 0;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .loading-bubble {
+            background: #ffffff;
+            padding: 12px 18px;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e0e6ed;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            background: #2c3e50;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+    </style>
+
+    <style>
+        ul {
+            padding: 15px;
+            list-style: none;
+        }
+
+        ol {
+            padding: 15px;
+            list-style: none;
+        }
+
+        .title-receita {
+            background: none;
+            background-color: black !important;
+            color: white !important;
+            border-radius: 10px;
+        }
+
+        .item-receita {
+            padding: 5px;
+        }
+
+        .item-receita:hover {
+            background-color: #3498db;
+            color: white;
+            width: 100%;
+            cursor: pointer;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Chef Bot</h2>
+    <div id="chat">
+        <div class="msg bot">
+            <div class="msg-bubble">
+                <div class="msg-author">Chatbot</div>
+                Olá! Sou o Chef Bot, posso te mostrar algumas receitas? digite "Receitas" para ver o que está disponível
+            </div>
+        </div>
+    </div>
+    <div class="loading" id="loading">
+        <div class="loading-bubble">
+            <div class="loading-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="msg" placeholder="Digite sua mensagem..." autocomplete="off">
+        <button onclick="enviar()" class="sendBtn" id="sendBtn">Enviar</button>
+        <button onclick="resetChat()" class="resetBtn" id="resetBtn">Reset</button>
+    </div>
+</div>
+
+<script>
+    const chatDiv = document.getElementById("chat");
+    const msgInput = document.getElementById("msg");
+    const sendBtn = document.getElementById("sendBtn");
+    const loading = document.getElementById("loading");
+
+    async function enviar() {
+        const msg = msgInput.value.trim();
+        if (!msg) return;
+
+        // Adiciona mensagem do usuário
+        adicionar("Você", msg, "user");
+        msgInput.value = "";
+
+        // Desabilita input e botão
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+
+        // Mostra loading
+        loading.classList.add("active");
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+
+        try {
+            // Faz requisição para a API
+            const resposta = await fetch("/chatbotapp-1.0/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json; charset=UTF-8"
+                },
+                body: JSON.stringify({ mensagem: msg })
+            });
+
+            if (!resposta.ok) {
+                throw new Error("Erro na comunicação com o servidor");
+            }
+
+            const json = await resposta.json();
+
+            // Remove loading e adiciona resposta do bot
+            loading.classList.remove("active");
+            adicionar("Chatbot", json.resposta, "bot");
+
+        } catch (error) {
+            // Remove loading e mostra erro
+            loading.classList.remove("active");
+            adicionar("Chatbot", "Desculpe, ocorreu um erro. Tente novamente.", "bot");
+            console.error("Erro:", error);
+        } finally {
+            // Reabilita input e botão
+            msgInput.disabled = false;
+            sendBtn.disabled = false;
+            msgInput.focus();
+        }
+    }
+
+    function adicionar(autor, texto, classe) {
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `msg ${classe}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        const authorDiv = document.createElement("div");
+        authorDiv.className = "msg-author";
+        authorDiv.textContent = autor;
+
+        const textDiv = document.createElement("div");
+        if (classe === "bot") {
+            textDiv.innerHTML = texto;
+        } else {
+            textDiv.textContent = texto;
+        }
+
+        bubble.appendChild(authorDiv);
+        bubble.appendChild(textDiv);
+        msgDiv.appendChild(bubble);
+
+        chatDiv.appendChild(msgDiv);
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+
+    async function enviarEAdicionar(texto, classe) {
+        adicionar("Você", texto, classe);
+        try {
+            // Faz requisição para a API
+            const resposta = await fetch("/chatbotapp-1.0/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json; charset=UTF-8"
+                },
+                body: JSON.stringify({ mensagem: texto })
+            });
+
+            if (!resposta.ok) {
+                throw new Error("Erro na comunicação com o servidor");
+            }
+
+            const json = await resposta.json();
+
+            // Remove loading e adiciona resposta do bot
+            loading.classList.remove("active");
+            adicionar("Chatbot", json.resposta, "bot");
+
+        } catch (error) {
+            // Remove loading e mostra erro
+            loading.classList.remove("active");
+            adicionar("Chatbot", "Desculpe, ocorreu um erro. Tente novamente.", "bot");
+            console.error("Erro:", error);
+        } finally {
+            // Reabilita input e botão
+            msgInput.disabled = false;
+            sendBtn.disabled = false;
+            msgInput.focus();
+        }
+    }
+
+    function resetChat() {
+        chatDiv.innerHTML = '';
+        adicionar("Chatbot", "Olá! Sou o Chef Bot, posso te mostrar algumas receitas? digite \"Listar Receitas\" para ver o que está disponível", "bot");
+        msgInput.value = '';
+        msgInput.focus();
+    }
+
+    // Enviar com Enter
+    msgInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !msgInput.disabled) {
+            enviar();
+        }
+    });
+
+    // Foco no input ao carregar
+    msgInput.focus();
+</script>
+</body>
+</html>

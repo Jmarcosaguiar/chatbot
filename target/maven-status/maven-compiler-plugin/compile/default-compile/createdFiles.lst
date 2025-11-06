@@ -1,0 +1,6 @@
+br\com\jmatech\chatbot\ComandosGerais.class
+br\com\jmatech\chatbot\utils\FormatterString.class
+br\com\jmatech\chatbot\ChatService.class
+br\com\jmatech\chatbot\ChatServlet.class
+br\com\jmatech\chatbot\model\ModeloPerguntaResposta.class
+br\com\jmatech\chatbot\Receitas.class
